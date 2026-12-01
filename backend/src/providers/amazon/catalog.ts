@@ -171,6 +171,16 @@ const DEFINITIONS: CatalogItem[] = [
   { title: 'Corsair Virtuoso MAX Wireless Gaming Headset', brand: 'Corsair', category: 'Headsets', imageSlug: 'corsair-virtuoso-max', basePriceCents: 29999, listPriceCents: 32999, rating: 4.5, reviewCount: 543 },
   { title: 'HyperX Cloud Alpha Wireless Gaming Headset', brand: 'HyperX', category: 'Headsets', imageSlug: 'hyperx-cloud-alpha-wireless', basePriceCents: 19999, listPriceCents: 21999, rating: 4.6, reviewCount: 1987 },
   { title: 'EPOS H6PRO Closed Acoustic Gaming Headset', brand: 'EPOS', category: 'Headsets', imageSlug: 'epos-h6pro', basePriceCents: 14999, listPriceCents: 17999, rating: 4.5, reviewCount: 432 },
+
+  // Procesadores Intel LGA 1200 (10ª y 11ª generación)
+  { title: 'Intel Core i9-10900K Desktop Processor 10 Cores up to 5.3 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i9-10900k', basePriceCents: 39999, listPriceCents: 52999, rating: 4.7, reviewCount: 6120 },
+  { title: 'Intel Core i7-10700K Desktop Processor 8 Cores up to 5.1 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i7-10700k', basePriceCents: 27999, listPriceCents: 38999, rating: 4.7, reviewCount: 8740 },
+  { title: 'Intel Core i5-10400F Desktop Processor 6 Cores up to 4.3 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i5-10400f', basePriceCents: 11999, listPriceCents: 15999, rating: 4.6, reviewCount: 12430 },
+  { title: 'Intel Core i3-10100F Desktop Processor 4 Cores up to 4.3 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i3-10100f', basePriceCents: 8999, listPriceCents: 10999, rating: 4.5, reviewCount: 5310 },
+  { title: 'Intel Core i9-11900K Desktop Processor 8 Cores up to 5.3 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i9-11900k', basePriceCents: 36999, listPriceCents: 53999, rating: 4.6, reviewCount: 4230 },
+  { title: 'Intel Core i7-11700K Desktop Processor 8 Cores up to 5.0 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i7-11700k', basePriceCents: 24999, listPriceCents: 39999, rating: 4.6, reviewCount: 5980 },
+  { title: 'Intel Core i5-11600K Desktop Processor 6 Cores up to 4.9 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i5-11600k', basePriceCents: 19999, listPriceCents: 26999, rating: 4.6, reviewCount: 3870 },
+  { title: 'Intel Core i5-11400F Desktop Processor 6 Cores up to 4.4 GHz', brand: 'Intel', category: 'Procesadores', imageSlug: 'intel-core-i5-11400f', basePriceCents: 13999, listPriceCents: 18999, rating: 4.6, reviewCount: 7420 },
 ]
 
 function buildAsin(index: number, title: string): string {
