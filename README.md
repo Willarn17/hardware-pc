@@ -12,7 +12,7 @@ Panel de seguimiento de **stock y precios de Amazon USA** con sincronización au
 - **Catálogo demo de 130 productos de hardware** en 13 categorías (GPUs, CPUs, RAM, SSD, placas, fuentes, gabinetes, refrigeración, monitores, laptops, mouse, teclados y headsets), con fotos reales.
 - **Búsqueda** por nombre, marca, categoría o ASIN, filtros por stock y **chips de categoría** con contadores.
 - Seguimiento de productos por **ASIN o URL** de Amazon.
-- **Sincronización automática** cada N minutos (cron configurable) y botón de sincronización manual.
+- **Sincronización automática** cada 5 minutos (cron configurable) y botón de sincronización manual.
 - **Historial de precios** por producto; se guarda un snapshot solo cuando cambia el precio o el stock.
 - Bloqueo anti-solape: nunca corren dos sincronizaciones a la vez; cada ejecución queda registrada (`SyncRun`).
 - **Modo demo** funcional sin API keys: datos deterministas por ASIN con precios que evolucionan con el tiempo.
@@ -93,7 +93,7 @@ Abre http://localhost:5173.
 | `AMAZON_PROVIDER`    | `demo`                  | `demo`, `keepa` o `rainforest`                             |
 | `KEEPA_API_KEY`      | —                       | Requerida si `AMAZON_PROVIDER=keepa`                       |
 | `RAINFOREST_API_KEY` | —                       | Requerida si `AMAZON_PROVIDER=rainforest`                  |
-| `SYNC_CRON`          | `*/10 * * * *`          | Frecuencia de sincronización automática                    |
+| `SYNC_CRON`          | `*/5 * * * *`           | Frecuencia de sincronización automática (cada 5 min)       |
 | `SYNC_ON_START`      | `true`                  | Sincronizar al arrancar el backend                         |
 
 ## API REST
