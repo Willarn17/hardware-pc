@@ -43,6 +43,42 @@ model PriceSnapshot {
   @@index([productId, capturedAt])
 }
 
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  CANCELLED
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   Int         @unique @default(autoincrement())
+  customerName  String
+  customerEmail String
+  note          String?
+  status        OrderStatus @default(PENDING)
+  totalCents    Int
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  asin           String
+  title          String
+  imageUrl       String?
+  unitPriceCents Int
+  quantity       Int
+  subtotalCents  Int
+
+  @@index([orderId])
+}
+
 model SyncRun {
   id              String    @id @default(cuid())
   provider        String

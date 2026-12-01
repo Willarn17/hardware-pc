@@ -1,13 +1,21 @@
 import { timeAgo } from '../utils/format'
-import { BoxIcon, RefreshIcon } from './icons'
+import { BoxIcon, CartIcon, RefreshIcon } from './icons'
 
 interface HeaderProps {
   lastSyncAt: string | null
   syncing: boolean
+  cartCount: number
   onSync: () => void
+  onOpenCart: () => void
 }
 
-export function Header({ lastSyncAt, syncing, onSync }: HeaderProps) {
+export function Header({
+  lastSyncAt,
+  syncing,
+  cartCount,
+  onSync,
+  onOpenCart,
+}: HeaderProps) {
   return (
     <header className="header">
       <div className="brand">
@@ -25,6 +33,12 @@ export function Header({ lastSyncAt, syncing, onSync }: HeaderProps) {
           <span className="sync-label">Última sincronización</span>
           <span className="sync-value">{timeAgo(lastSyncAt)}</span>
         </div>
+
+        <button type="button" className="btn btn-secondary cart-btn" onClick={onOpenCart}>
+          <CartIcon />
+          Carrito
+          {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+        </button>
 
         <button
           type="button"

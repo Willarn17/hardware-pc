@@ -14,6 +14,7 @@ Panel de seguimiento de **stock y precios de Amazon USA** con sincronización au
 - **Historial de precios** por producto; se guarda un snapshot solo cuando cambia el precio o el stock.
 - Bloqueo anti-solape: nunca corren dos sincronizaciones a la vez; cada ejecución queda registrada (`SyncRun`).
 - **Modo demo** funcional sin API keys: datos deterministas por ASIN con precios que evolucionan con el tiempo.
+- **Carrito y pedidos:** añade productos al pedido, ajusta cantidades y envía una solicitud con **nombre, correo y nota**; queda registrada en PostgreSQL con estado (pendiente, confirmado, enviado, cancelado).
 - Adaptadores listos para **Keepa** y **Rainforest API** (solo agregar la key en `.env`).
 - Frontend con auto-refresh cada 45 s, paginación, filtros por stock y drawer con gráfico de precios.
 
@@ -25,14 +26,14 @@ Panel de seguimiento de **stock y precios de Amazon USA** con sincronización au
 ├── package.json                # monorepo (npm workspaces) + scripts raíz
 ├── backend/
 │   ├── prisma/
-│   │   ├── schema.prisma       # Product, PriceSnapshot, SyncRun
+│   │   ├── schema.prisma       # Product, PriceSnapshot, SyncRun, Order, OrderItem
 │   │   └── seed.ts             # carga inicial de ASINs de ejemplo
 │   ├── .env                    # variables de entorno (ver .env.example)
 │   └── src/
 │       ├── config/env.ts       # validación de entorno con zod
-│       ├── controllers/        # productos, stats, sync, health
+│       ├── controllers/        # productos, pedidos, stats, sync, health
 │       ├── routes/             # definición de endpoints /api
-│       ├── services/           # lógica de productos, sync y scheduler
+│       ├── services/           # lógica de productos, pedidos, sync y scheduler
 │       ├── providers/amazon/   # interfaz + demo/keepa/rainforest
 │       ├── middleware/         # manejo de errores y async handler
 │       ├── validators/         # esquemas zod de entrada
@@ -43,8 +44,8 @@ Panel de seguimiento de **stock y precios de Amazon USA** con sincronización au
     ├── vite.config.ts          # proxy /api -> localhost:4000
     └── src/
         ├── api/client.ts       # cliente HTTP tipado
-        ├── components/         # Header, StatsBar, Toolbar, ProductCard, Drawer, Sparkline...
-        ├── hooks/              # useDebouncedValue
+        ├── components/         # Header, StatsBar, Toolbar, ProductCard, Drawer, CartDrawer, OrdersView...
+        ├── hooks/              # useDebouncedValue, useCart
         ├── utils/format.ts     # precios, fechas, descuentos
         ├── types.ts
         └── App.tsx
@@ -103,6 +104,9 @@ Abre http://localhost:5173.
 | POST   | `/api/products`                   | Seguir producto `{ "identifier": "ASIN o URL" }` |
 | DELETE | `/api/products/:asin`             | Dejar de seguir                                 |
 | GET    | `/api/products/:asin/history`     | Historial de precios (`limit`)                  |
+| POST   | `/api/orders`                     | Registrar un pedido (ítems + datos de contacto) |
+| GET    | `/api/orders`                     | Pedidos paginados con sus ítems                 |
+| PATCH  | `/api/orders/:id/status`          | Cambiar estado del pedido                       |
 | POST   | `/api/sync/run`                   | Disparar sincronización manual                  |
 | GET    | `/api/sync/status`                | Última ejecución y si hay una en curso          |
 
@@ -114,6 +118,22 @@ curl -X POST http://localhost:4000/api/products \
   -d '{"identifier":"https://www.amazon.com/dp/B08N5WRWNW"}'
 
 curl -X POST http://localhost:4000/api/sync/run
+```
+
+## Pedidos
+
+1. Cada producto del catálogo tiene el botón **Añadir al pedido**; el carrito se guarda en el navegador (`localStorage`).
+2. Al confirmar, indicas **nombre, correo y una nota opcional**. El servidor valida el stock y recalcula los precios desde la base de datos (nunca confía en el cliente) y registra `Order` + `OrderItem`.
+3. La pestaña **Pedidos** muestra el historial y permite cambiar el estado: pendiente, confirmado, enviado o cancelado.
+
+El pedido es una **solicitud registrada en tu panel**: no compra en Amazon ni procesa pagos.
+
+Ejemplo:
+
+```bash
+curl -X POST http://localhost:4000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customerName":"Ana","customerEmail":"ana@example.com","note":"Entregar en oficina","items":[{"asin":"B08DF1F5F8","quantity":2}]}'
 ```
 
 ## Cómo funciona la sincronización

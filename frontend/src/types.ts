@@ -43,6 +43,48 @@ export interface DashboardStats {
   provider: string
   syncCron: string
   syncing: boolean
+  ordersTotal: number
+  ordersPending: number
+}
+
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED'
+
+export interface OrderItem {
+  id: string
+  asin: string
+  title: string
+  imageUrl: string | null
+  unitPriceCents: number
+  quantity: number
+  subtotalCents: number
+}
+
+export interface Order {
+  id: string
+  orderNumber: number
+  customerName: string
+  customerEmail: string
+  note: string | null
+  status: OrderStatus
+  totalCents: number
+  createdAt: string
+  updatedAt: string
+  items: OrderItem[]
+}
+
+export interface OrdersResponse {
+  items: Order[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+export interface CreateOrderPayload {
+  customerName: string
+  customerEmail: string
+  note?: string
+  items: { asin: string; quantity: number }[]
 }
 
 export interface SyncSummary {

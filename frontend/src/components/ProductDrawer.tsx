@@ -16,6 +16,7 @@ interface ProductDrawerProps {
   loadingHistory: boolean
   onClose: () => void
   onRemove: (product: Product) => void
+  onAddToCart: (product: Product) => void
 }
 
 export function ProductDrawer({
@@ -24,6 +25,7 @@ export function ProductDrawer({
   loadingHistory,
   onClose,
   onRemove,
+  onAddToCart,
 }: ProductDrawerProps) {
   const [imageFailed, setImageFailed] = useState(false)
   const discount = discountPercent(product)
@@ -85,6 +87,14 @@ export function ProductDrawer({
                 )}
                 {discount >= 5 && <span className="badge badge-sale">-{discount}%</span>}
               </div>
+              <button
+                type="button"
+                className="btn btn-secondary drawer-cart-btn"
+                disabled={!product.inStock || product.priceCents === null}
+                onClick={() => onAddToCart(product)}
+              >
+                {product.inStock ? 'Añadir al pedido' : 'Agotado'}
+              </button>
             </div>
           </div>
 

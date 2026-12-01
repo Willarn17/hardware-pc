@@ -7,9 +7,15 @@ interface ProductCardProps {
   product: Product
   onOpen: (product: Product) => void
   onRemove: (product: Product) => void
+  onAddToCart: (product: Product) => void
 }
 
-export function ProductCard({ product, onOpen, onRemove }: ProductCardProps) {
+export function ProductCard({
+  product,
+  onOpen,
+  onRemove,
+  onAddToCart,
+}: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false)
   const discount = discountPercent(product)
   const showListPrice =
@@ -85,6 +91,18 @@ export function ProductCard({ product, onOpen, onRemove }: ProductCardProps) {
             <span>{formatNumber(product.reviewCount)} reseñas</span>
           )}
         </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary card-cart"
+          disabled={!product.inStock || product.priceCents === null}
+          onClick={(event) => {
+            event.stopPropagation()
+            onAddToCart(product)
+          }}
+        >
+          {product.inStock ? 'Añadir al pedido' : 'Agotado'}
+        </button>
 
         <div className="product-footer">
           <span className="asin">ASIN {product.asin}</span>

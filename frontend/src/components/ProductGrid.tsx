@@ -6,9 +6,16 @@ interface ProductGridProps {
   loading: boolean
   onOpen: (product: Product) => void
   onRemove: (product: Product) => void
+  onAddToCart: (product: Product) => void
 }
 
-export function ProductGrid({ products, loading, onOpen, onRemove }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  loading,
+  onOpen,
+  onRemove,
+  onAddToCart,
+}: ProductGridProps) {
   if (loading && products.length === 0) {
     return (
       <div className="product-grid">
@@ -44,6 +51,7 @@ export function ProductGrid({ products, loading, onOpen, onRemove }: ProductGrid
           product={product}
           onOpen={onOpen}
           onRemove={onRemove}
+          onAddToCart={onAddToCart}
         />
       ))}
     </div>

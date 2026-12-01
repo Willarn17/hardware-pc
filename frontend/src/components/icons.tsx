@@ -89,3 +89,13 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
     </IconBase>
   )
 }
+
+export function CartIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <circle cx="9" cy="20" r="1.4" />
+      <circle cx="18" cy="20" r="1.4" />
+      <path d="M3 3h2.2l2.4 11.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 7H6" />
+    </IconBase>
+  )
+}

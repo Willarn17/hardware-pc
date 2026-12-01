@@ -1,5 +1,9 @@
 import type {
+  CreateOrderPayload,
   DashboardStats,
+  Order,
+  OrderStatus,
+  OrdersResponse,
   PricePoint,
   Product,
   ProductsResponse,
@@ -75,4 +79,19 @@ export const api = {
     }),
 
   sync: () => request<SyncSummary>('/sync/run', { method: 'POST' }),
+
+  createOrder: (payload: CreateOrderPayload) =>
+    request<Order>('/orders', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  orders: (page = 1, pageSize = 20) =>
+    request<OrdersResponse>(`/orders?page=${page}&pageSize=${pageSize}`),
+
+  updateOrderStatus: (id: string, status: OrderStatus) =>
+    request<Order>(`/orders/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
 }

@@ -4,6 +4,7 @@ import { AppError } from '../lib/errors'
 import { amazonProvider } from '../providers/amazon'
 import { extractAsin } from '../utils/asin'
 import { toProductData } from './product.mapper'
+import { getOrderCounts } from './order.service'
 import { isSyncRunning } from './sync.service'
 import { env } from '../config/env'
 
@@ -123,13 +124,14 @@ export async function getProductHistory(rawAsin: string, limit: number) {
 }
 
 export async function getDashboardStats() {
-  const [total, inStock, lastRun] = await Promise.all([
+  const [total, inStock, lastRun, orders] = await Promise.all([
     prisma.product.count(),
     prisma.product.count({ where: { inStock: true } }),
     prisma.syncRun.findFirst({
       where: { status: 'success' },
       orderBy: { finishedAt: 'desc' },
     }),
+    getOrderCounts(),
   ])
 
   return {
@@ -140,5 +142,7 @@ export async function getDashboardStats() {
     provider: amazonProvider.name,
     syncCron: env.SYNC_CRON,
     syncing: isSyncRunning(),
+    ordersTotal: orders.total,
+    ordersPending: orders.pending,
   }
 }

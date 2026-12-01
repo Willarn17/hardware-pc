@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from './api/client'
+import { CartDrawer } from './components/CartDrawer'
 import { Header } from './components/Header'
+import { OrdersView } from './components/OrdersView'
 import { ProductDrawer } from './components/ProductDrawer'
 import { ProductGrid } from './components/ProductGrid'
 import { StatsBar } from './components/StatsBar'
 import { Toasts } from './components/Toasts'
 import { Toolbar } from './components/Toolbar'
+import { useCart } from './hooks/useCart'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import type {
   DashboardStats,
+  Order,
   PricePoint,
   Product,
   ProductsResponse,
@@ -20,12 +24,17 @@ import type {
 const PAGE_SIZE = 24
 const REFRESH_MS = 45_000
 
+type View = 'catalog' | 'orders'
+
 export default function App() {
+  const [view, setView] = useState<View>('catalog')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StockFilter>('all')
   const [page, setPage] = useState(1)
   const [identifier, setIdentifier] = useState('')
+  const [cartOpen, setCartOpen] = useState(false)
   const debouncedSearch = useDebouncedValue(search)
+  const cart = useCart()
 
   const [data, setData] = useState<ProductsResponse | null>(null)
   const [stats, setStats] = useState<DashboardStats | null>(null)
@@ -163,6 +172,28 @@ export default function App() {
     [selected, loadData, pushToast],
   )
 
+  const handleAddToCart = useCallback(
+    (product: Product) => {
+      cart.add(product)
+      pushToast('success', `"${product.title}" añadido al pedido`)
+    },
+    [cart.add, pushToast],
+  )
+
+  const handleOrdered = useCallback(
+    (order: Order) => {
+      cart.clear()
+      setCartOpen(false)
+      setView('orders')
+      pushToast(
+        'success',
+        `Pedido #${order.orderNumber} registrado. Te contactaremos por correo.`,
+      )
+      void loadData({ silent: true })
+    },
+    [cart.clear, pushToast, loadData],
+  )
+
   const handleSync = useCallback(async () => {
     if (syncing) return
 
@@ -204,54 +235,88 @@ export default function App() {
       <Header
         lastSyncAt={stats?.lastSyncAt ?? null}
         syncing={syncing}
+        cartCount={cart.count}
         onSync={() => void handleSync()}
+        onOpenCart={() => setCartOpen(true)}
       />
 
-      <StatsBar stats={stats} />
+      <nav className="view-tabs" aria-label="Secciones">
+        <button
+          type="button"
+          className={view === 'catalog' ? 'active' : undefined}
+          onClick={() => setView('catalog')}
+        >
+          Catálogo
+        </button>
+        <button
+          type="button"
+          className={view === 'orders' ? 'active' : undefined}
+          onClick={() => setView('orders')}
+        >
+          Pedidos
+          {stats && stats.ordersPending > 0 && (
+            <span className="tab-count">{stats.ordersPending}</span>
+          )}
+        </button>
+      </nav>
 
-      <Toolbar
-        search={search}
-        onSearchChange={setSearch}
-        status={status}
-        onStatusChange={setStatus}
-        identifier={identifier}
-        onIdentifierChange={setIdentifier}
-        onAdd={() => void handleAdd()}
-        adding={adding}
-      />
+      {view === 'catalog' ? (
+        <>
+          <StatsBar stats={stats} />
 
-      <main className="content">
-        <ProductGrid
-          products={data?.items ?? []}
-          loading={loading}
-          onOpen={(product) => void openProduct(product)}
-          onRemove={(product) => void handleRemove(product)}
-        />
+          <Toolbar
+            search={search}
+            onSearchChange={setSearch}
+            status={status}
+            onStatusChange={setStatus}
+            identifier={identifier}
+            onIdentifierChange={setIdentifier}
+            onAdd={() => void handleAdd()}
+            adding={adding}
+          />
 
-        {data && data.totalPages > 1 && (
-          <nav className="pagination" aria-label="Paginación">
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => goToPage(page - 1)}
-              disabled={page <= 1}
-            >
-              Anterior
-            </button>
-            <span>
-              Página {data.page} de {data.totalPages} · {data.total} productos
-            </span>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => goToPage(page + 1)}
-              disabled={page >= data.totalPages}
-            >
-              Siguiente
-            </button>
-          </nav>
-        )}
-      </main>
+          <main className="content">
+            <ProductGrid
+              products={data?.items ?? []}
+              loading={loading}
+              onOpen={(product) => void openProduct(product)}
+              onRemove={(product) => void handleRemove(product)}
+              onAddToCart={handleAddToCart}
+            />
+
+            {data && data.totalPages > 1 && (
+              <nav className="pagination" aria-label="Paginación">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page <= 1}
+                >
+                  Anterior
+                </button>
+                <span>
+                  Página {data.page} de {data.totalPages} · {data.total} productos
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page >= data.totalPages}
+                >
+                  Siguiente
+                </button>
+              </nav>
+            )}
+          </main>
+        </>
+      ) : (
+        <main className="content">
+          <OrdersView
+            pushToast={pushToast}
+            onOrdersChanged={() => void loadData({ silent: true })}
+          />
+        </main>
+      )}
 
       <footer className="footer">
         <span>Sincronización automática activa ({stats?.syncCron ?? '—'})</span>
@@ -265,6 +330,19 @@ export default function App() {
           loadingHistory={loadingHistory}
           onClose={() => setSelected(null)}
           onRemove={(product) => void handleRemove(product)}
+          onAddToCart={handleAddToCart}
+        />
+      )}
+
+      {cartOpen && (
+        <CartDrawer
+          lines={cart.lines}
+          totalCents={cart.totalCents}
+          onClose={() => setCartOpen(false)}
+          onSetQuantity={cart.setQuantity}
+          onRemove={cart.remove}
+          onOrdered={handleOrdered}
+          pushToast={pushToast}
         />
       )}
 
