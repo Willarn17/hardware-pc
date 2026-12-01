@@ -1,0 +1,26 @@
+{
+  "name": "stockpulse",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Panel de stock y precios de Amazon USA con sincronización automática",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:push": "npm run db:push -w backend",
+    "db:seed": "npm run db:seed -w backend",
+    "sync": "npm run sync -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

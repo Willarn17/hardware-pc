@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  asin           String   @unique
+  title          String
+  brand          String?
+  imageUrl       String?
+  amazonUrl      String
+  category       String?
+  currency       String   @default("USD")
+  priceCents     Int?
+  listPriceCents Int?
+  rating         Float?
+  reviewCount    Int?
+  inStock        Boolean  @default(false)
+  isPrime        Boolean  @default(false)
+  lastSyncedAt   DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  history PriceSnapshot[]
+
+  @@index([inStock])
+  @@index([title])
+}
+
+model PriceSnapshot {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  priceCents Int?
+  inStock    Boolean
+  capturedAt DateTime @default(now())
+
+  @@index([productId, capturedAt])
+}
+
+model SyncRun {
+  id              String    @id @default(cuid())
+  provider        String
+  status          String    @default("running")
+  productsChecked Int       @default(0)
+  productsUpdated Int       @default(0)
+  errorMessage    String?
+  startedAt       DateTime  @default(now())
+  finishedAt      DateTime?
+
+  @@index([startedAt])
+}
