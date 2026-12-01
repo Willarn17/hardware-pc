@@ -126,7 +126,7 @@ curl -X POST http://localhost:4000/api/sync/run
 
 ## Datos reales de Amazon
 
-- **Demo (por defecto):** sin claves; ideal para desarrollo y demos.
+- **Demo (por defecto):** sin claves; ideal para desarrollo y demos. Usa fotos de referencia en `frontend/public/images/products/` (las imágenes y marcas pertenecen a sus respectivos propietarios y aquí solo ilustran el catálogo de ejemplo).
 - **Rainforest API:** compra de key en <https://www.rainforestapi.com/> → `AMAZON_PROVIDER=rainforest` y `RAINFOREST_API_KEY=…`.
 - **Keepa:** key en <https://keepa.com/#!api> → `AMAZON_PROVIDER=keepa` y `KEEPA_API_KEY=…`.
 
