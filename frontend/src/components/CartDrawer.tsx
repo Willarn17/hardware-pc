@@ -14,6 +14,8 @@ interface CartDrawerProps {
   onRemove: (asin: string) => void
   onOrdered: (order: Order) => void
   pushToast: (kind: ToastKind, message: string) => void
+  defaultName?: string
+  defaultEmail?: string
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -26,9 +28,11 @@ export function CartDrawer({
   onRemove,
   onOrdered,
   pushToast,
+  defaultName = '',
+  defaultEmail = '',
 }: CartDrawerProps) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [name, setName] = useState(defaultName)
+  const [email, setEmail] = useState(defaultEmail)
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
 

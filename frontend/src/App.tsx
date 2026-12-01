@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from './api/client'
+import { AccountModal } from './components/AccountModal'
+import { AuthModal } from './components/AuthModal'
 import { CartDrawer } from './components/CartDrawer'
 import { Header } from './components/Header'
 import { OrdersView } from './components/OrdersView'
@@ -8,9 +10,12 @@ import { ProductGrid } from './components/ProductGrid'
 import { StatsBar } from './components/StatsBar'
 import { Toasts } from './components/Toasts'
 import { Toolbar } from './components/Toolbar'
+import { useAuth } from './hooks/useAuth'
 import { useCart } from './hooks/useCart'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import type {
+  AuthSession,
+  AuthUser,
   DashboardStats,
   Order,
   PricePoint,
@@ -25,6 +30,8 @@ const PAGE_SIZE = 24
 const REFRESH_MS = 45_000
 
 type View = 'catalog' | 'orders'
+type AuthView = 'login' | 'register' | 'forgot'
+type AccountTab = 'profile' | 'security'
 
 export default function App() {
   const [view, setView] = useState<View>('catalog')
@@ -34,8 +41,11 @@ export default function App() {
   const [page, setPage] = useState(1)
   const [identifier, setIdentifier] = useState('')
   const [cartOpen, setCartOpen] = useState(false)
+  const [authView, setAuthView] = useState<AuthView | null>(null)
+  const [accountTab, setAccountTab] = useState<AccountTab | null>(null)
   const debouncedSearch = useDebouncedValue(search)
   const cart = useCart()
+  const auth = useAuth()
 
   const [data, setData] = useState<ProductsResponse | null>(null)
   const [stats, setStats] = useState<DashboardStats | null>(null)
@@ -61,6 +71,40 @@ export default function App() {
   const dismissToast = useCallback((id: number) => {
     setToasts((current) => current.filter((toast) => toast.id !== id))
   }, [])
+
+  const handleAuthenticated = useCallback(
+    (session: AuthSession) => {
+      const current = auth.setSession(session)
+      setAuthView(null)
+      setAccountTab(null)
+      pushToast('success', `Hola, ${current.name.split(' ')[0]}. Sesión iniciada.`)
+    },
+    [auth.setSession, pushToast],
+  )
+
+  const handleUpdatedUser = useCallback(
+    (user: AuthUser) => {
+      auth.setUser(user)
+    },
+    [auth.setUser],
+  )
+
+  const handleLogout = useCallback(() => {
+    auth.logout()
+    setAccountTab(null)
+    pushToast('info', 'Sesión cerrada')
+  }, [auth.logout, pushToast])
+
+  useEffect(() => {
+    const handleExpired = () => {
+      auth.logout()
+      setAccountTab(null)
+      setAuthView('login')
+      pushToast('error', 'Tu sesión expiró. Vuelve a iniciar sesión.')
+    }
+    window.addEventListener('hardwarepc:auth-expired', handleExpired)
+    return () => window.removeEventListener('hardwarepc:auth-expired', handleExpired)
+  }, [auth.logout, pushToast])
 
   const loadData = useCallback(
     async (options: { silent?: boolean } = {}) => {
@@ -243,8 +287,12 @@ export default function App() {
         lastSyncAt={stats?.lastSyncAt ?? null}
         syncing={syncing}
         cartCount={cart.count}
+        user={auth.user}
         onSync={() => void handleSync()}
         onOpenCart={() => setCartOpen(true)}
+        onOpenAuth={() => setAuthView('login')}
+        onOpenAccount={(tab) => setAccountTab(tab)}
+        onLogout={handleLogout}
       />
 
       <nav className="view-tabs" aria-label="Secciones">
@@ -353,6 +401,25 @@ export default function App() {
           onRemove={cart.remove}
           onOrdered={handleOrdered}
           pushToast={pushToast}
+          defaultName={auth.user?.name}
+          defaultEmail={auth.user?.email}
+        />
+      )}
+
+      {authView && (
+        <AuthModal
+          initialView={authView}
+          onClose={() => setAuthView(null)}
+          onAuthenticated={handleAuthenticated}
+        />
+      )}
+
+      {accountTab && auth.user && (
+        <AccountModal
+          user={auth.user}
+          initialTab={accountTab}
+          onClose={() => setAccountTab(null)}
+          onUpdated={handleUpdatedUser}
         />
       )}
 

@@ -9,8 +9,10 @@ const envSchema = z.object({
   AMAZON_PROVIDER: z.enum(['demo', 'keepa', 'rainforest']).default('demo'),
   KEEPA_API_KEY: z.string().optional(),
   RAINFOREST_API_KEY: z.string().optional(),
-  SYNC_CRON: z.string().default('*/10 * * * *'),
+  SYNC_CRON: z.string().default('*/5 * * * *'),
   SYNC_ON_START: z.enum(['true', 'false']).default('true'),
+  JWT_SECRET: z.string().min(16).default('dev-only-secret-change-me-123456'),
+  AUTH_EXPOSE_RESET_TOKEN: z.enum(['true', 'false']).default('true'),
 })
 
 const parsed = envSchema.safeParse(process.env)
@@ -24,5 +26,6 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   SYNC_ON_START: parsed.data.SYNC_ON_START === 'true',
+  AUTH_EXPOSE_RESET_TOKEN: parsed.data.AUTH_EXPOSE_RESET_TOKEN === 'true',
   CORS_ORIGINS: parsed.data.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
 }

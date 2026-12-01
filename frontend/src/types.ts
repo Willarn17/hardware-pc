@@ -103,3 +103,38 @@ export interface Toast {
   kind: ToastKind
   message: string
 }
+
+export type UserRole = 'USER' | 'ADMIN'
+
+export interface AuthUser {
+  id: string
+  name: string
+  username: string
+  email: string
+  role: UserRole
+  createdAt: string
+  lastLoginAt: string | null
+}
+
+export interface AuthSession {
+  user: AuthUser
+  token: string
+}
+
+export interface RegisterPayload {
+  name: string
+  username: string
+  email: string
+  password: string
+}
+
+export interface LoginPayload {
+  identifier: string
+  password: string
+}
+
+export interface ForgotPasswordResponse {
+  ok: boolean
+  resetToken?: string
+  expiresInMinutes?: number
+}

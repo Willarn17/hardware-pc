@@ -1,20 +1,30 @@
+import type { AuthUser } from '../types'
 import { timeAgo } from '../utils/format'
+import { AccountMenu } from './AccountMenu'
 import { BoxIcon, CartIcon, RefreshIcon } from './icons'
 
 interface HeaderProps {
   lastSyncAt: string | null
   syncing: boolean
   cartCount: number
+  user: AuthUser | null
   onSync: () => void
   onOpenCart: () => void
+  onOpenAuth: () => void
+  onOpenAccount: (tab: 'profile' | 'security') => void
+  onLogout: () => void
 }
 
 export function Header({
   lastSyncAt,
   syncing,
   cartCount,
+  user,
   onSync,
   onOpenCart,
+  onOpenAuth,
+  onOpenAccount,
+  onLogout,
 }: HeaderProps) {
   return (
     <header className="header">
@@ -33,6 +43,13 @@ export function Header({
           <span className="sync-label">Última sincronización</span>
           <span className="sync-value">{timeAgo(lastSyncAt)}</span>
         </div>
+
+        <AccountMenu
+          user={user}
+          onOpenAuth={onOpenAuth}
+          onOpenAccount={onOpenAccount}
+          onLogout={onLogout}
+        />
 
         <button type="button" className="btn btn-secondary cart-btn" onClick={onOpenCart}>
           <CartIcon />
