@@ -30,6 +30,7 @@ export default function App() {
   const [view, setView] = useState<View>('catalog')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StockFilter>('all')
+  const [category, setCategory] = useState('')
   const [page, setPage] = useState(1)
   const [identifier, setIdentifier] = useState('')
   const [cartOpen, setCartOpen] = useState(false)
@@ -67,7 +68,13 @@ export default function App() {
 
       try {
         const [products, dashboard] = await Promise.all([
-          api.products({ search: debouncedSearch, status, page, pageSize: PAGE_SIZE }),
+          api.products({
+            search: debouncedSearch,
+            status,
+            category,
+            page,
+            pageSize: PAGE_SIZE,
+          }),
           api.stats(),
         ])
 
@@ -91,7 +98,7 @@ export default function App() {
         if (!options.silent) setLoading(false)
       }
     },
-    [debouncedSearch, status, page, pushToast],
+    [debouncedSearch, status, category, page, pushToast],
   )
 
   useEffect(() => {
@@ -100,7 +107,7 @@ export default function App() {
 
   useEffect(() => {
     setPage(1)
-  }, [debouncedSearch, status])
+  }, [debouncedSearch, status, category])
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -269,6 +276,9 @@ export default function App() {
             onSearchChange={setSearch}
             status={status}
             onStatusChange={setStatus}
+            category={category}
+            onCategoryChange={setCategory}
+            categories={stats?.categories ?? []}
             identifier={identifier}
             onIdentifierChange={setIdentifier}
             onAdd={() => void handleAdd()}

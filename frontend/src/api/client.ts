@@ -46,6 +46,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export interface ProductQuery {
   search?: string
   status?: StockFilter
+  category?: string
   page?: number
   pageSize?: number
 }
@@ -55,6 +56,7 @@ export const api = {
     const params = new URLSearchParams()
     if (query.search) params.set('search', query.search)
     if (query.status && query.status !== 'all') params.set('status', query.status)
+    if (query.category) params.set('category', query.category)
     if (query.page) params.set('page', String(query.page))
     if (query.pageSize) params.set('pageSize', String(query.pageSize))
     return request<ProductsResponse>(`/products?${params.toString()}`)

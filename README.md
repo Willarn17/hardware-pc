@@ -9,6 +9,8 @@ Panel de seguimiento de **stock y precios de Amazon USA** con sincronización au
 
 ## Características
 
+- **Catálogo demo de 130 productos de hardware** en 13 categorías (GPUs, CPUs, RAM, SSD, placas, fuentes, gabinetes, refrigeración, monitores, laptops, mouse, teclados y headsets), con fotos reales.
+- **Búsqueda** por nombre, marca, categoría o ASIN, filtros por stock y **chips de categoría** con contadores.
 - Seguimiento de productos por **ASIN o URL** de Amazon.
 - **Sincronización automática** cada N minutos (cron configurable) y botón de sincronización manual.
 - **Historial de precios** por producto; se guarda un snapshot solo cuando cambia el precio o el stock.
@@ -34,7 +36,7 @@ Panel de seguimiento de **stock y precios de Amazon USA** con sincronización au
 │       ├── controllers/        # productos, pedidos, stats, sync, health
 │       ├── routes/             # definición de endpoints /api
 │       ├── services/           # lógica de productos, pedidos, sync y scheduler
-│       ├── providers/amazon/   # interfaz + demo/keepa/rainforest
+│       ├── providers/amazon/   # interfaz + demo/keepa/rainforest (catalog.ts: los 130 productos)
 │       ├── middleware/         # manejo de errores y async handler
 │       ├── validators/         # esquemas zod de entrada
 │       ├── utils/              # ASIN, arrays, tiempo
@@ -146,7 +148,7 @@ curl -X POST http://localhost:4000/api/orders \
 
 ## Datos reales de Amazon
 
-- **Demo (por defecto):** sin claves; ideal para desarrollo y demos. Usa fotos de referencia en `frontend/public/images/products/` (las imágenes y marcas pertenecen a sus respectivos propietarios y aquí solo ilustran el catálogo de ejemplo).
+- **Demo (por defecto):** sin claves; ideal para desarrollo y demos. El catálogo (130 productos, `backend/src/providers/amazon/catalog.ts`) usa fotos de referencia en `frontend/public/images/products/` (las imágenes y marcas pertenecen a sus respectivos propietarios y aquí solo ilustran el catálogo de ejemplo).
 - **Rainforest API:** compra de key en <https://www.rainforestapi.com/> → `AMAZON_PROVIDER=rainforest` y `RAINFOREST_API_KEY=…`.
 - **Keepa:** key en <https://keepa.com/#!api> → `AMAZON_PROVIDER=keepa` y `KEEPA_API_KEY=…`.
 

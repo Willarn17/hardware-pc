@@ -3,6 +3,7 @@ import { z } from 'zod'
 export const listProductsQuery = z.object({
   search: z.string().trim().max(120).optional().default(''),
   status: z.enum(['all', 'in_stock', 'out_of_stock']).optional().default('all'),
+  category: z.string().trim().max(80).optional().default(''),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 })

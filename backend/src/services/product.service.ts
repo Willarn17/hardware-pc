@@ -11,6 +11,7 @@ import { env } from '../config/env'
 export interface ListProductsParams {
   search: string
   status: 'all' | 'in_stock' | 'out_of_stock'
+  category: string
   page: number
   pageSize: number
 }
@@ -18,6 +19,7 @@ export interface ListProductsParams {
 export async function listProducts({
   search,
   status,
+  category,
   page,
   pageSize,
 }: ListProductsParams) {
@@ -27,12 +29,17 @@ export async function listProducts({
     where.OR = [
       { title: { contains: search, mode: 'insensitive' } },
       { brand: { contains: search, mode: 'insensitive' } },
+      { category: { contains: search, mode: 'insensitive' } },
       { asin: { contains: search.toUpperCase() } },
     ]
   }
 
   if (status !== 'all') {
     where.inStock = status === 'in_stock'
+  }
+
+  if (category) {
+    where.category = category
   }
 
   const [items, total] = await prisma.$transaction([
@@ -124,7 +131,7 @@ export async function getProductHistory(rawAsin: string, limit: number) {
 }
 
 export async function getDashboardStats() {
-  const [total, inStock, lastRun, orders] = await Promise.all([
+  const [total, inStock, lastRun, orders, groups] = await Promise.all([
     prisma.product.count(),
     prisma.product.count({ where: { inStock: true } }),
     prisma.syncRun.findFirst({
@@ -132,7 +139,13 @@ export async function getDashboardStats() {
       orderBy: { finishedAt: 'desc' },
     }),
     getOrderCounts(),
+    prisma.product.groupBy({ by: ['category'], _count: { _all: true } }),
   ])
+
+  const categories = groups
+    .filter((group) => group.category)
+    .map((group) => ({ name: group.category as string, count: group._count._all }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
 
   return {
     total,
@@ -144,5 +157,6 @@ export async function getDashboardStats() {
     syncing: isSyncRunning(),
     ordersTotal: orders.total,
     ordersPending: orders.pending,
+    categories,
   }
 }

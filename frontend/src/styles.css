@@ -411,6 +411,58 @@ input:focus {
   flex: 1 1 300px;
 }
 
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(16, 24, 39, 0.6);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.category-chips button:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.category-chips button.active {
+  background: rgba(255, 153, 0, 0.14);
+  border-color: rgba(255, 153, 0, 0.5);
+  color: var(--accent-strong);
+}
+
+.chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.category-chips button.active .chip-count {
+  background: rgba(255, 153, 0, 0.25);
+  color: var(--accent-strong);
+}
+
 /* ---------- Product grid ---------- */
 
 .product-grid {

@@ -6,6 +6,9 @@ interface ToolbarProps {
   onSearchChange: (value: string) => void
   status: StockFilter
   onStatusChange: (status: StockFilter) => void
+  category: string
+  onCategoryChange: (category: string) => void
+  categories: Array<{ name: string; count: number }>
   identifier: string
   onIdentifierChange: (value: string) => void
   onAdd: () => void
@@ -23,6 +26,9 @@ export function Toolbar({
   onSearchChange,
   status,
   onStatusChange,
+  category,
+  onCategoryChange,
+  categories,
   identifier,
   onIdentifierChange,
   onAdd,
@@ -37,7 +43,7 @@ export function Toolbar({
             type="search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Buscar por título, marca o ASIN"
+            placeholder="Buscar por nombre, marca, categoría o ASIN"
             aria-label="Buscar productos"
           />
         </label>
@@ -54,6 +60,27 @@ export function Toolbar({
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="category-chips" role="group" aria-label="Filtrar por categoría">
+        <button
+          type="button"
+          className={category === '' ? 'active' : ''}
+          onClick={() => onCategoryChange('')}
+        >
+          Todas
+        </button>
+        {categories.map((item) => (
+          <button
+            key={item.name}
+            type="button"
+            className={category === item.name ? 'active' : ''}
+            onClick={() => onCategoryChange(category === item.name ? '' : item.name)}
+          >
+            {item.name}
+            <span className="chip-count">{item.count}</span>
+          </button>
+        ))}
       </div>
 
       <form
@@ -75,7 +102,7 @@ export function Toolbar({
           disabled={adding || !identifier.trim()}
         >
           <PlusIcon />
-          {adding ? 'Añadiendo…' : 'Seguir producto'}
+          {adding ? 'Añadiendo…' : 'Añadir ASIN'}
         </button>
       </form>
     </section>

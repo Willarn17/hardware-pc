@@ -11,7 +11,7 @@ interface StatItem {
 export function StatsBar({ stats }: { stats: DashboardStats | null }) {
   const items: StatItem[] = [
     {
-      label: 'Productos seguidos',
+      label: 'Productos en catálogo',
       value: stats ? String(stats.total) : '—',
       accent: 'neutral',
     },

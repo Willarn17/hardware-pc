@@ -1,9 +1,11 @@
 import 'dotenv/config'
 import { prisma } from '../src/lib/prisma'
 import { amazonProvider } from '../src/providers/amazon'
+import { CATALOG } from '../src/providers/amazon/catalog'
 import { toProductData } from '../src/services/product.mapper'
+import { hashString } from '../src/utils/hash'
 
-const SEED_ASINS = [
+const SAMPLE_ASINS = [
   'B08N5WRWNW',
   'B0BSHF7WHW',
   'B09XS7JWHH',
@@ -14,17 +16,20 @@ const SEED_ASINS = [
   'B08DF1F5F8',
 ]
 
-function hash(value: string): number {
-  let result = 0x811c9dc5
-  for (let i = 0; i < value.length; i++) {
-    result ^= value.charCodeAt(i)
-    result = Math.imul(result, 0x01000193) >>> 0
-  }
-  return result >>> 0
-}
-
 async function main() {
-  const snapshots = await amazonProvider.fetchProducts(SEED_ASINS)
+  const isDemo = amazonProvider.name === 'demo'
+  const asins = isDemo ? CATALOG.map((item) => item.asin) : SAMPLE_ASINS
+
+  if (isDemo) {
+    const removed = await prisma.product.deleteMany({
+      where: { asin: { notIn: asins } },
+    })
+    if (removed.count > 0) {
+      console.log(`Eliminados ${removed.count} productos fuera del catálogo actual.`)
+    }
+  }
+
+  const snapshots = await amazonProvider.fetchProducts(asins)
 
   if (snapshots.length === 0) {
     console.warn('El proveedor no devolvió productos; revisa ASINs o la API key.')
@@ -43,7 +48,8 @@ async function main() {
       data: { asin: snapshot.asin, ...toProductData(snapshot) },
     })
 
-    const base = hash(snapshot.asin) % 90
+    const base = hashString(snapshot.asin) % 90
+    const history = []
     for (let daysAgo = 14; daysAgo >= 1; daysAgo--) {
       const wobble = Math.sin(base + daysAgo / 2)
       const priceCents =
@@ -51,29 +57,28 @@ async function main() {
           ? null
           : Math.max(99, Math.round(snapshot.priceCents * (1 + 0.03 * wobble)))
 
-      await prisma.priceSnapshot.create({
-        data: {
-          productId: product.id,
-          priceCents,
-          inStock: true,
-          capturedAt: new Date(Date.now() - daysAgo * 86_400_000),
-        },
+      history.push({
+        productId: product.id,
+        priceCents,
+        inStock: true,
+        capturedAt: new Date(Date.now() - daysAgo * 86_400_000),
       })
     }
 
-    await prisma.priceSnapshot.create({
-      data: {
-        productId: product.id,
-        priceCents: snapshot.priceCents,
-        inStock: snapshot.inStock,
-      },
+    history.push({
+      productId: product.id,
+      priceCents: snapshot.priceCents,
+      inStock: snapshot.inStock,
+      capturedAt: new Date(),
     })
 
+    await prisma.priceSnapshot.createMany({ data: history })
     created += 1
   }
 
+  const total = await prisma.product.count()
   console.log(
-    `Seed completado: ${created} productos nuevos de ${snapshots.length} consultados (proveedor: ${amazonProvider.name}).`,
+    `Seed completado: ${created} productos nuevos de ${snapshots.length} consultados (proveedor: ${amazonProvider.name}). Total en base: ${total}.`,
   )
 }
 

@@ -45,6 +45,7 @@ export interface DashboardStats {
   syncing: boolean
   ordersTotal: number
   ordersPending: number
+  categories: Array<{ name: string; count: number }>
 }
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED'
