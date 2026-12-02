@@ -51,6 +51,7 @@ export function AuthModal({
     setError('')
     setShowPassword(false)
     if (next !== 'forgot') setRecoverySent(false)
+    if (next !== 'reset') setResetDone(false)
     if (next !== 'login') {
       setPassword('')
       setConfirm('')
